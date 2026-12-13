@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { WeatherCard } from './components/WeatherCard';
 import { SearchBar } from './components/SearchBar';
 import { searchLocations } from './api/geocoding/geocoding';
-import { fetchWeather, type WeatherData } from './api/weather/weather';
+import { fetchWeather, type WeatherData, type Units } from './api/weather/weather';
 import { getWeatherDescription } from './utils/weather/weather';
 
 
@@ -10,6 +10,7 @@ import { getWeatherDescription } from './utils/weather/weather';
 export function App() {
 
   const [city, setCity] = useState('Warsaw');
+  const [units, setUnits] = useState<Units>('metric');
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -31,7 +32,7 @@ export function App() {
         const data = await fetchWeather({
           latitude: location.latitude,
           longitude: location.longitude,
-          units: 'metric',
+          units: units,
         });
 
         if (!ignore) {
@@ -57,21 +58,26 @@ export function App() {
     return () => {
       ignore = true;
     };
-  }, [city]);
+  }, [city, units]);
 
-  function handleSearch(newCity: string) {
-    if (isLoading || newCity === city) return;
+  function handleSearch(newCity: string, newUnits: Units) {
+    if (isLoading) return;
+
+    if (newCity === city && newUnits === units) return;
 
     setCity(newCity);
+    setUnits(newUnits);
     setIsLoading(true);
     setError('');
     setWeather(null);
   }
 
+  const temperatureUnit = units === 'imperial' ? '°F' : '°C';
+
   const temperature = isLoading
     ? 'Загрузка...'
     : weather
-      ? `${weather.temperature} °C`
+      ? `${weather.temperature} ${temperatureUnit}`
       : '-';
 
   const description = isLoading

@@ -1,3 +1,5 @@
+export type Units = 'metric' | 'imperial';
+
 export interface WeatherData {
     temperature: number;
     weatherCode: number;
@@ -6,7 +8,7 @@ export interface WeatherData {
 interface WeatherCoordinates {
     latitude: number;
     longitude: number;
-    units: 'metric' | 'imperial';
+    units: Units;
 }
 
 interface WeatherApiResponse {
