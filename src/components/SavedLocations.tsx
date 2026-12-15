@@ -1,14 +1,25 @@
-import type { SavedLocation } from '../types/savedLocation';
+import type {
+    SavedLocation,
+    SavedLocationChanges,
+} from '../types/savedLocation';
+
 import { SavedLocationItem } from './SavedLocationItem';
 
 interface SavedLocationsProps {
     cities: SavedLocation[];
     onRemove: (id: string) => void;
+    onRefresh: (id: string) => void;
+    onWeatherUpdate: (
+        id: string,
+        changes: SavedLocationChanges
+    ) => void;
 }
 
 export function SavedLocations({
     cities,
     onRemove,
+    onRefresh,
+    onWeatherUpdate,
 }: SavedLocationsProps) {
     return (
         <section>
@@ -22,6 +33,8 @@ export function SavedLocations({
                         key={city.id}
                         city={city}
                         onRemove={onRemove}
+                        onRefresh={onRefresh}
+                        onWeatherUpdate={onWeatherUpdate}
                     />
                 ))}
             </ul>

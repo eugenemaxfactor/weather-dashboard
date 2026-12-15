@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { WeatherCard } from './components/WeatherCard';
 import { SearchBar } from './components/SearchBar';
 import { searchLocations } from './api/geocoding/geocoding';
 import { fetchWeather, type WeatherData, type Units } from './api/weather/weather';
 import { getWeatherDescription } from './utils/weather/weather';
 import type { Location } from './api/geocoding/geocoding';
-import type { SavedLocation } from './types/savedLocation';
+import type { SavedLocation, SavedLocationChanges } from './types/savedLocation';
 import { createSavedLocation } from './utils/createSavedLocation/createSavedLocation';
 import { SavedLocations } from './components/SavedLocations';
 
@@ -111,6 +111,28 @@ export function App() {
     );
   }
 
+  const handleRefreshResult = useCallback(
+    (id: string, changes: SavedLocationChanges) => {
+      setSavedLocations((prev) =>
+        prev.map((city) => {
+          if (city.id === id) {
+            return { ...city, ...changes };
+          }
+
+          return city;
+        })
+      );
+    },
+    [setSavedLocations]
+  );
+
+  function handleRefreshLocation(id: string) {
+    handleRefreshResult(id, {
+      status: 'loading',
+      error: undefined,
+    });
+  }
+
   const temperatureUnit = units === 'imperial' ? '°F' : '°C';
 
   const temperature = isLoading
@@ -149,7 +171,10 @@ export function App() {
 
       <SavedLocations
         cities={savedLocations}
-        onRemove={handleRemoveLocation} />
+        onRemove={handleRemoveLocation}
+        onRefresh={handleRefreshLocation}
+        onWeatherUpdate={handleRefreshResult}
+      />
     </main>
   );
 }

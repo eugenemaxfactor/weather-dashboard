@@ -14,3 +14,5 @@ export type SavedLocation = {
     };
     error?: string;
 };
+
+export type SavedLocationChanges = Pick<SavedLocation, 'status' | 'weather' | 'error'>;
