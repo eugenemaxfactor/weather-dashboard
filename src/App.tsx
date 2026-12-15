@@ -4,6 +4,10 @@ import { SearchBar } from './components/SearchBar';
 import { searchLocations } from './api/geocoding/geocoding';
 import { fetchWeather, type WeatherData, type Units } from './api/weather/weather';
 import { getWeatherDescription } from './utils/weather/weather';
+import type { Location } from './api/geocoding/geocoding';
+import type { SavedLocation } from './types/savedLocation';
+import { createSavedLocation } from './utils/createSavedLocation/createSavedLocation';
+import { SavedLocations } from './components/SavedLocations';
 
 
 
@@ -11,9 +15,11 @@ export function App() {
 
   const [city, setCity] = useState('Warsaw');
   const [units, setUnits] = useState<Units>('metric');
-  const [weather, setWeather] = useState<WeatherData | null>(null);
+  const [weather, setWeather] = useState<(WeatherData & { fetchedAt: number }) | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [currentLocation, setCurrentLocation] = useState<Location | null>(null);
+  const [savedLocations, setSavedLocations] = useState<SavedLocation[]>([]);
 
   useEffect(() => {
     let ignore = false;
@@ -36,7 +42,12 @@ export function App() {
         });
 
         if (!ignore) {
-          setWeather(data);
+          setCurrentLocation(location);
+
+          setWeather({
+            ...data,
+            fetchedAt: Date.now(),
+          });
         }
       } catch (err) {
         if (!ignore) {
@@ -70,6 +81,34 @@ export function App() {
     setIsLoading(true);
     setError('');
     setWeather(null);
+    setCurrentLocation(null);
+  }
+
+  function handleSaveCurrentLocation() {
+    if (!currentLocation || !weather || isLoading || error) return;
+
+    const newLocation = createSavedLocation(
+      currentLocation,
+      weather,
+      units,
+      weather.fetchedAt
+    );
+
+    setSavedLocations((prev) => {
+      const exists = prev.some(
+        (location) => location.id === newLocation.id
+      );
+
+      if (exists) return prev;
+
+      return [...prev, newLocation];
+    });
+  }
+
+  function handleRemoveLocation(id: string) {
+    setSavedLocations(prev =>
+      prev.filter(city => city.id !== id)
+    );
   }
 
   const temperatureUnit = units === 'imperial' ? '°F' : '°C';
@@ -101,6 +140,16 @@ export function App() {
       />
 
       {error && <p role="alert">{error}</p>}
+
+      {currentLocation && weather && !isLoading && !error && (
+        <button onClick={handleSaveCurrentLocation}>
+          Сохранить текущий город
+        </button>
+      )}
+
+      <SavedLocations
+        cities={savedLocations}
+        onRemove={handleRemoveLocation} />
     </main>
   );
 }
